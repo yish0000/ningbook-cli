@@ -2,6 +2,10 @@
   "name": "@ningbook/cli",
   "version": "0.1.4",
   "description": "Read, search and edit your authorized NingBook notes and diaries",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yish0000/ningbook-cli.git"
+  },
   "license": "UNLICENSED",
   "bin": {
     "ningbook-cli": "bin/ningbook-cli.cjs"
