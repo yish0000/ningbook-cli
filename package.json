@@ -1,0 +1,28 @@
+{
+  "name": "@ningbook/cli",
+  "version": "0.1.4",
+  "description": "Read, search and edit your authorized NingBook notes and diaries",
+  "license": "UNLICENSED",
+  "bin": {
+    "ningbook-cli": "bin/ningbook-cli.cjs"
+  },
+  "files": [
+    "bin/ningbook-cli.cjs",
+    "release/ningbook-cli",
+    "release/ningbook-cli.exe",
+    "release/THIRD_PARTY_NOTICES.txt"
+  ],
+  "os": ["linux", "win32"],
+  "cpu": ["x64"],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build-npm.cjs",
+    "prepack": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

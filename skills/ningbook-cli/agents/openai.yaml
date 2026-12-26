@@ -1,0 +1,4 @@
+interface:
+  display_name: "宁书 CLI"
+  short_description: "在宁书中检索笔记和日记、下载附件，创建记录或修改正文"
+  default_prompt: "用 $ningbook-cli 回顾我上周的宁书日记，按日期汇总重要事项。"
