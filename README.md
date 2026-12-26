@@ -2,9 +2,21 @@
 
 `ningbook-cli` 支持搜索、读取和编辑笔记与日记，也可下载已同步的媒体附件。默认连接 `https://ningbook.1ning.online`。
 
-当前版本 **0.1.4** 支持独立待办，公开分发状态见[发布基线](../docs/current-status.md#发布基线)。支持编辑权限的 Web 版本可以直接修改有效授权。[接口与权限](../docs/api.md#cli-只读接口)
+## 安装
 
-## 独立待办（开发版）
+[在 npm 查看版本](https://www.npmjs.com/package/@ningbook/cli) 或从 [GitHub Releases](https://github.com/yish0000/ningbook-cli/releases) 下载独立程序。支持 Linux（含 WSL）和 Windows x64。使用 npm 安装需要 Node.js 18 或以上。
+
+```bash
+npm install -g @ningbook/cli
+ningbook-cli --version
+ningbook-cli auth login
+```
+
+直接下载时，按平台选择 `ningbook-cli-linux-x64` 或 `ningbook-cli-windows-x64.exe`，用同一版本的 `SHA256SUMS` 核对文件。将程序重命名为 `ningbook-cli` 或 `ningbook-cli.exe`，放到 PATH 中的目录。Linux 下还需执行 `chmod +x ningbook-cli`。
+
+在网页「设置 → CLI 授权」中可以调整已有授权。用 `ningbook-cli --help` 查看当前安装版本支持的命令。
+
+## 独立待办
 
 需要服务端 0.20.62 和 CLI 0.1.2 或更高版本。0.1.1 不含 `task` 命令。在浏览器授权或编辑已有权限，按需选择「添加独立待办」「读取独立待办」「完成独立待办」。只勾选添加即可随手记录，无须开放日记或笔记本。
 
@@ -36,33 +48,33 @@ ningbook-cli task reminder "$task_id" --if-version "$latest_version" --cancel --
 
 添加和完成都支持 `--request-id UUID`。结果未知时用同一授权及原参数、原请求 ID 重试。默认今天的请求跨午夜重试会返回首次成功写入的日期。
 
-## npm 安装与打包
-
-npm 包内附 Linux（含 WSL）和 Windows 的 x64 可执行文件。安装需要 Node.js 18 或以上。
-
-发布者在 `cli/` 目录使用 Go 1.26 或以上构建 npm 包。`package.json` 默认使用 `@ningbook/cli`，如果 npm 组织使用其他名称，先把 `name` 改成 `@实际组织名/cli`。
-
-```bash
-npm pack
-npm install -g ./release/ningbook-cli-0.1.2.tgz
-ningbook-cli --version
-```
-
-`npm run build` 在 `cli/release/` 生成 Linux 程序 `ningbook-cli`、Windows 程序 `ningbook-cli.exe` 和第三方许可声明。`npm pack` 自动执行构建，将 `.tgz` 压缩包也写入该目录。Git 忽略整个发布目录。
-
-包名或版本变更后，使用实际文件名安装和发布。确认本地安装后，可登录 npm 并用 `npm publish ./release/ningbook-cli-0.1.2.tgz --access public` 上传这份已验证的包。公开发布后，用户可用 `npm install -g @ningbook/cli` 安装，组织名以实际包名为准。
-
 ## 从源码构建
 
-在仓库根目录进入 `cli/`，使用 Go 1.26 或更新版本。
+使用 Go 1.26 或更新版本，在 [CLI 仓库](https://github.com/yish0000/ningbook-cli) 根目录（包含 `go.mod`）执行以下命令。
 
 ```bash
-cd cli
+mkdir -p release
+go test ./...
 go build -o release/ningbook-cli .
 ./release/ningbook-cli --version
 ```
 
 Windows 构建时使用 `go build -o release/ningbook-cli.exe .`，在 PowerShell 用 `.\release\ningbook-cli.exe --version` 验证。可将二进制安装到 PATH 中的用户目录，下面示例使用命令名。
+
+### 本地验证 npm 包
+
+在同一目录用 Bash 执行以下命令。`npm pack` 会自动编译两个平台的程序、汇总第三方许可，并将压缩包写入 `release/`。
+
+```bash
+mkdir -p release
+npm pack
+version=$(node -p "require('./package.json').version")
+check=$(mktemp -d)
+npm install --prefix "$check" "./release/ningbook-cli-$version.tgz"
+"$check/node_modules/.bin/ningbook-cli" --version
+```
+
+正式发布由 [GitHub Actions](https://github.com/yish0000/ningbook-cli/actions/workflows/release.yml) 在推送 `vX.Y.Z` 标签时执行。标签版本须与 `package.json` 和 `main.go` 一致。
 
 ## 授权与查询
 
@@ -143,11 +155,9 @@ ningbook-cli --profile automation note search '会议纪要' --json
 
 ## Agent 调用
 
-Codex 技能源文件在 [skills/ningbook-cli/](skills/ningbook-cli/SKILL.md)。将整个 `ningbook-cli` 技能目录复制到 `${CODEX_HOME:-$HOME/.codex}/skills/` 后，可在下一轮对话中使用，例如「用 `$ningbook-cli` 回顾我上周的宁书日记」。
+Codex 技能源文件在 [skills/ningbook-cli/](https://github.com/yish0000/ningbook-cli/tree/main/skills/ningbook-cli)。将整个 `ningbook-cli` 技能目录复制到 `${CODEX_HOME:-$HOME/.codex}/skills/` 后，可在下一轮对话中使用，例如「用 `$ningbook-cli` 回顾我上周的宁书日记」。
 
 - `--json` 将成功结果写入 stdout，错误以 `{"error":{"code":"...","message":"..."}}` 写入 stderr。授权提示使用 stderr，日常读取命令可直接在无 TTY 环境运行。
 - 列表与搜索每次返回一页，默认 50 条，最多 100 条。用上次 JSON 中的 `next_after` 作为下一次 `--after`，并保留相同筛选条件。读正文使用搜索结果的 `id`。
 - 退出码 `0` 为成功，`2` 为参数错误，`3` 为需要授权，`4` 为资源不可访问，`1` 为其他故障，`130` 为手动中断。
 - 用 `ningbook-cli doctor` 检查站点能力与凭据存储，用子命令的 `--help` 查看参数。
-
-[读取 HTTP 接口](../docs/api.md#cli-只读接口) · [写入 HTTP 接口](../docs/api.md#cli-写入接口) · [客户端与发布方案](../docs/cli-client-design.md)
